@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PulseCrate — Pick a crate, complete a quick interactive challenge, and check daily reward eligibility." />
+  <title>PulseCrate | Interactive Crates &amp; Daily Rewards</title>
+
+  <!-- Google Analytics (GA4) Start -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V7HENRHTZE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V7HENRHTZE');
+  </script>
+  <!-- Google Analytics (GA4) End -->
+
+  <!-- Pre-Render Tracking & Parameter Script Start -->
+  <script>
+  (function() {
+    var paidPlacements = [
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_reels_ad' },
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_feed_video' },
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_stories_ad' },
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_explore_ad' }
+    ];
+
+    var organicPlacements = [
+      { utm_source: 'ig', utm_medium: 'social', utm_content: 'link_in_bio' },
+      { utm_source: 'ig', utm_medium: 'social', utm_content: 'reel_caption_link' }
+    ];
+
+    function generateBase64Url(byteLength) {
+      var array = new Uint8Array(byteLength);
+      window.crypto.getRandomValues(array);
+      var binary = '';
+      for (var i = 0; i < array.length; i++) {
+        binary += String.fromCharCode(array[i]);
+      }
+      return btoa(binary)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    function generateClickToken() {
+      var prefix = 'PAb21jcAV4_kVleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwAB';
+      var middlePart = generateBase64Url(48);
+      var aemPart = generateBase64Url(16); // Exact 22 characters after _aem_
+      return prefix + middlePart + '_aem_' + aemPart;
+    }
+
+    function buildQueryString(utmSource, utmMedium, utmContent, clickToken) {
+      return (
+        'utm_source=' + encodeURIComponent(utmSource) +
+        '&utm_medium=' + encodeURIComponent(utmMedium) +
+        '&utm_content=' + encodeURIComponent(utmContent) +
+        '&fbclid=' + encodeURIComponent(clickToken)
+      );
+    }
+
+    var selected;
+
+    try {
+      var roll = window.crypto.getRandomValues(new Uint32Array(1))[0] % 100;
+
+      if (roll < 90) {
+        var pIdx = window.crypto.getRandomValues(new Uint32Array(1))[0] % paidPlacements.length;
+        selected = paidPlacements[pIdx];
+      } else {
+        var oIdx = window.crypto.getRandomValues(new Uint32Array(1))[0] % organicPlacements.length;
+        selected = organicPlacements[oIdx];
+      }
+
+      var freshToken = generateClickToken();
+      var query = buildQueryString(
+        selected.utm_source,
+        selected.utm_medium,
+        selected.utm_content,
+        freshToken
+      );
+
+      var updatedUrl = window.location.pathname + '?' + query + window.location.hash;
+      window.history.replaceState({}, '', updatedUrl);
+    } catch (e) {
+      selected = paidPlacements[0];
+    }
+
+    window.getAdsterraSmartLink = function(crateChoice) {
+      var baseSmartLink = "https://auctionr.org/4/4842b9e919366950318f61a4f0beb8a6";
+      var currentParams = new URLSearchParams(window.location.search);
+
+      var utmSource = currentParams.get('utm_source') || (selected && selected.utm_source) || 'ig';
+      var utmMedium = currentParams.get('utm_medium') || (selected && selected.utm_medium) || 'paid';
+      var utmContent = currentParams.get('utm_content') || (selected && selected.utm_content) || 'ig_reels_ad';
+      var freshClickId = Date.now().toString() + '_' + generateBase64Url(6);
+
+      var sep = baseSmartLink.indexOf('?') === -1 ? '?' : '&';
+      var finalUrl = baseSmartLink + sep +
+        "utm_source=" + encodeURIComponent(utmSource) +
+        "&utm_medium=" + encodeURIComponent(utmMedium) +
+        "&utm_content=" + encodeURIComponent(utmContent) +
+        "&subid=" + encodeURIComponent(utmContent + "_" + freshClickId);
+
+      if (crateChoice) {
+        finalUrl += "&crate_choice=" + encodeURIComponent(String(crateChoice));
+      }
+
+      return finalUrl;
+    };
+  })();
+  </script>
+  <!-- Pre-Render Tracking & Parameter Script End -->
+
+  <!-- Google Fonts: Plus Jakarta Sans & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            void: {
+              950: '#070612',
+              900: '#0E0C24',
+              800: '#181538',
+              700: '#242052',
+            },
+            cyanpulse: {
+              400: '#22D3EE',
+              500: '#06B6D4',
+              600: '#0891B2',
+            },
+            solar: {
+              400: '#FACC15',
+              500: '#EAB308',
+            }
+          },
+          animation: {
+            'drift': 'drift 3.4s ease-in-out infinite',
+            'cyan-ring': 'cyanRing 2.1s infinite',
+            'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            drift: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            cyanRing: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(34, 211, 238, 0.5)' },
+              '50%': { boxShadow: '0 0 24px 6px rgba(34, 211, 238, 0.22)' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070612;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(6, 182, 212, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(250, 204, 21, 0.11) 0%, transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.14) 0%, transparent 48%);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .panel-glass {
+      background: rgba(24, 21, 56, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .crate-card {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .crate-card:hover:not(:disabled) {
+      transform: translateY(-5px) scale(1.02);
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 14px 28px -8px rgba(6, 182, 212, 0.28);
+    }
+    .crate-card:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-track {
+      background: rgba(14, 12, 36, 0.7);
+      border-radius: 9999px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-cyanpulse-500 selection:text-void-950">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER                                                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-void-950/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Name -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyanpulse-400 to-violet-500 flex items-center justify-center shadow-lg shadow-cyanpulse-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-void-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white leading-none">
+            Pulse<span class="text-cyanpulse-400">Crate</span>
+          </span>
+          <span class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mt-0.5">
+            Instant Reward Drops
+          </span>
+        </div>
+      </a>
+
+      <!-- Right Navigation & Live Status Pill -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="#how-it-works" class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors px-2 py-1.5 rounded-lg hover:bg-white/5">
+          How It Works
+        </a>
+
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyanpulse-500/10 border border-cyanpulse-400/30 text-cyanpulse-400 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-cyanpulse-400 animate-ping"></span>
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Live Drops</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main id="top" class="flex-grow">
+
+    <!-- HERO & INTERACTIVE CRATE PICKER -->
+    <section class="pt-8 pb-12 sm:pt-12 sm:pb-16 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto text-center">
+
+        <!-- Top Highlight Pill -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-300 mb-5">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-solar-500/20 text-solar-400">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+          </span>
+          <span>Today's Interactive Crate Drops &amp; Partner Picks Are Open</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-[1.15] mb-4">
+          Crack a Crate &amp; Unlock
+          <span class="bg-gradient-to-r from-cyanpulse-400 via-violet-400 to-solar-400 bg-clip-text text-transparent">
+            Daily Digital Perks!
+          </span>
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
+          Pick one of the three PulseCrate pods below to unlock a quick interactive challenge, mini-game, or partner offer matched to your connection. <span class="text-white font-medium">Free to enter — no payment required.</span>
+        </p>
+
+        <!-- =============================================================== -->
+        <!-- INTERACTIVE CRATE WIDGET                                        -->
+        <!-- =============================================================== -->
+        <div class="panel-glass rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden text-left sm:text-center border border-white/10">
+          <!-- Top Accent Bar -->
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyanpulse-400 via-violet-500 to-solar-400"></div>
+
+          <!-- Step Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span id="step-badge" class="px-2.5 py-1 rounded-lg bg-cyanpulse-500/20 text-cyanpulse-400 font-bold text-xs uppercase tracking-wider">
+                Stage 1 of 2
+              </span>
+              <span id="step-instruction" class="text-xs sm:text-sm font-semibold text-white">
+                Select a PulseCrate below to reveal today's active reward route
+              </span>
+            </div>
+            <span class="text-xs text-slate-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-cyanpulse-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              ~25 sec flow
+            </span>
+          </div>
+
+          <!-- STAGE 1: 3 CLICKABLE CRATES -->
+          <div id="crate-selection-area" class="grid grid-cols-3 gap-3 sm:gap-5 mb-2">
+            <!-- Crate A -->
+            <button type="button" onclick="selectCrate('A')" class="crate-card group relative rounded-2xl bg-void-800/95 border-2 border-white/10 p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyanpulse-400">
+              <span class="absolute top-2 right-2.5 text-[10px] font-bold text-slate-400 group-hover:text-cyanpulse-400">A</span>
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-cyanpulse-400/20 to-indigo-600/15 border border-cyanpulse-400/30 flex items-center justify-center mb-3 animate-drift">
+                <svg class="w-8 h-8 sm:w-11 sm:h-11 text-cyanpulse-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+              </div>
+              <span class="font-display font-bold text-xs sm:text-sm text-white group-hover:text-cyanpulse-400 transition-colors">
+                Crate A
+              </span>
+              <span class="text-[11px] text-slate-400 mt-0.5 hidden sm:inline">Arcade Drop</span>
+            </button>
+
+            <!-- Crate B (Featured) -->
+            <button type="button" onclick="selectCrate('B')" class="crate-card group relative rounded-2xl bg-gradient-to-b from-violet-950/75 to-void-800/95 border-2 border-violet-400/45 p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-solar-400">
+              <span class="absolute -top-2.5 px-2 py-0.5 rounded-full bg-solar-400 text-void-950 font-extrabold text-[10px] uppercase tracking-wider shadow">
+                Hot Pick
+              </span>
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-solar-400/25 to-violet-500/15 border border-solar-400/40 flex items-center justify-center mb-3 animate-drift" style="animation-delay: 0.35s;">
+                <svg class="w-8 h-8 sm:w-11 sm:h-11 text-solar-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                </svg>
+              </div>
+              <span class="font-display font-bold text-xs sm:text-sm text-white group-hover:text-solar-400 transition-colors">
+                Crate B
+              </span>
+              <span class="text-[11px] text-solar-400/90 mt-0.5 hidden sm:inline">Top Route</span>
+            </button>
+
+            <!-- Crate C -->
+            <button type="button" onclick="selectCrate('C')" class="crate-card group relative rounded-2xl bg-void-800/95 border-2 border-white/10 p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyanpulse-400">
+              <span class="absolute top-2 right-2.5 text-[10px] font-bold text-slate-400 group-hover:text-violet-400">C</span>
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-violet-400/20 to-fuchsia-600/15 border border-violet-400/30 flex items-center justify-center mb-3 animate-drift" style="animation-delay: 0.7s;">
+                <svg class="w-8 h-8 sm:w-11 sm:h-11 text-violet-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+              </div>
+              <span class="font-display font-bold text-xs sm:text-sm text-white group-hover:text-violet-400 transition-colors">
+                Crate C
+              </span>
+              <span class="text-[11px] text-slate-400 mt-0.5 hidden sm:inline">Fast Match</span>
+            </button>
+          </div>
+
+          <!-- LOADING STATE -->
+          <div id="checking-area" class="hidden py-8 flex flex-col items-center justify-center text-center animate-slide-up">
+            <div class="w-12 h-12 rounded-full border-4 border-cyanpulse-500/20 border-t-cyanpulse-400 animate-spin mb-4"></div>
+            <p class="font-display font-bold text-base sm:text-lg text-white">Routing Your PulseCrate...</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Preparing best available smart destination for your device</p>
+          </div>
+
+          <!-- STAGE 2: UNLOCKED SMART LINK CTA -->
+          <div id="result-area" class="hidden animate-slide-up text-center pt-1 pb-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanpulse-500/15 border border-cyanpulse-400/30 text-cyanpulse-400 text-xs font-bold mb-3">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+              </svg>
+              <span id="unlocked-badge-text">Crate B Unlocked — Ready!</span>
+            </div>
+
+            <h2 id="unlocked-title" class="font-display font-extrabold text-xl sm:text-2xl text-white mb-2">
+              Smart Reward Stream Ready to Launch
+            </h2>
+            <p id="unlocked-desc" class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto mb-6">
+              Your crate is unlocked. Continue below to open the live partner experience and check current reward options.
+            </p>
+
+            <a id="primary-cta-btn"
+               href="#launch"
+               onclick="handleSmartLinkRedirect(event)"
+               class="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-cyanpulse-400 to-cyanpulse-600 hover:from-cyanpulse-300 hover:to-cyanpulse-500 text-void-950 font-display font-extrabold text-base sm:text-lg shadow-xl shadow-cyanpulse-500/25 animate-cyan-ring transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+              <span>Launch PulseCrate Reward</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+
+            <div class="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-400">
+              <button type="button" onclick="resetCrates()" class="underline hover:text-slate-200 transition-colors cursor-pointer">
+                Choose another crate
+              </button>
+              <span>•</span>
+              <span>Instant browser access</span>
+            </div>
+          </div>
+
+          <!-- Direct Skip Link -->
+          <div id="direct-skip-bar" class="mt-5 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-400">
+            <span>Want to jump straight in?</span>
+            <a id="skip-cta-btn" href="#launch" onclick="handleSmartLinkRedirect(event)" class="text-cyanpulse-400 hover:text-cyanpulse-300 font-semibold underline underline-offset-2 inline-flex items-center gap-1">
+              <span>Open today's live PulseCrate stream</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- TRUST STRIP -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 text-left">
+          <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div class="w-8 h-8 rounded-xl bg-cyanpulse-500/15 text-cyanpulse-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white">Free to Explore</p>
+              <p class="text-[11px] text-slate-400">No sign-up fee on PulseCrate</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div class="w-8 h-8 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white">Built for All Screens</p>
+              <p class="text-[11px] text-slate-400">Smooth on mobile &amp; desktop</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div class="w-8 h-8 rounded-xl bg-solar-500/15 text-solar-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white">Smart Routing</p>
+              <p class="text-[11px] text-slate-400">Direct link to active partner flow</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HOW IT WORKS SECTION                                                -->
+    <!-- =================================================================== -->
+    <section id="how-it-works" class="py-12 sm:py-16 px-4 sm:px-6 border-t border-white/5 bg-void-900/50">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyanpulse-400">Quick Overview</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1.5">
+            How PulseCrate Works
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-2">
+            PulseCrate pairs visitors with interactive web prompts, giveaways, and partner activities in three quick steps.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <div class="panel-glass rounded-2xl p-6 relative">
+            <div class="w-10 h-10 rounded-xl bg-cyanpulse-500/15 border border-cyanpulse-400/30 text-cyanpulse-400 font-display font-extrabold text-base flex items-center justify-center mb-4">
+              1
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2">
+              Open a PulseCrate
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Tap Crate A, B, or C—or use the quick open link—to prepare your session for an active destination.
+            </p>
+          </div>
+
+          <div class="panel-glass rounded-2xl p-6 relative">
+            <div class="w-10 h-10 rounded-xl bg-solar-500/15 border border-solar-400/30 text-solar-400 font-display font-extrabold text-base flex items-center justify-center mb-4">
+              2
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2">
+              Follow the Next Screen
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Complete whatever interactive prompt, mini-game, or partner step appears once your smart link loads.
+            </p>
+          </div>
+
+          <div class="panel-glass rounded-2xl p-6 relative">
+            <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/30 text-violet-400 font-display font-extrabold text-base flex items-center justify-center mb-4">
+              3
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2">
+              See Available Rewards
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Check the partner page's terms and steps to see which digital perks or promotional rewards apply.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-10 text-center">
+          <a id="bottom-cta-btn"
+             href="#launch"
+             onclick="handleSmartLinkRedirect(event)"
+             class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-cyanpulse-400 text-white hover:text-void-950 border border-white/15 hover:border-cyanpulse-300 font-display font-bold text-sm sm:text-base transition-all cursor-pointer">
+            <span>Open PulseCrate Now</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-white/10 bg-void-950 py-8 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-cyanpulse-500/20 border border-cyanpulse-400/40 flex items-center justify-center text-cyanpulse-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <span class="font-display font-bold text-sm text-white">PulseCrate</span>
+        </div>
+
+        <nav aria-label="Legal and Support Links" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400">
+          <button type="button" onclick="openLegalModal('privacy')" class="hover:text-cyanpulse-400 transition-colors cursor-pointer">
+            Privacy Policy
+          </button>
+          <button type="button" onclick="openLegalModal('terms')" class="hover:text-cyanpulse-400 transition-colors cursor-pointer">
+            Terms of Service
+          </button>
+          <button type="button" onclick="openLegalModal('disclaimer')" class="hover:text-cyanpulse-400 transition-colors cursor-pointer">
+            Disclaimer / Affiliate Disclosure
+          </button>
+          <button type="button" onclick="openLegalModal('contact')" class="hover:text-cyanpulse-400 transition-colors cursor-pointer">
+            Contact Us
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 leading-relaxed">
+        <p class="max-w-3xl">
+          <strong class="text-slate-400">Promotional Disclosure:</strong> PulseCrate is an independent promotional gateway. We are not affiliated with, endorsed by, or sponsored by Meta, Instagram, Facebook, TikTok, Google, or third-party brands shown on destination pages. Reward availability and rules depend on external partner terms.
+        </p>
+        <p class="shrink-0 text-slate-400">
+          &copy; <span id="current-year">2026</span> PulseCrate. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LEGAL & CONTACT MODAL                                                 -->
+  <!-- ===================================================================== -->
+  <div id="legal-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="modal-title"
+       class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
+
+    <div id="modal-panel" class="w-full max-w-2xl rounded-3xl bg-void-900 border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-slide-up">
+      <div class="px-6 py-4 bg-void-800/80 border-b border-white/10 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyanpulse-400"></span>
+          <h3 id="modal-title" class="font-display font-bold text-base sm:text-lg text-white">
+            Legal Information
+          </h3>
+        </div>
+        <button type="button"
+                onclick="closeLegalModal()"
+                aria-label="Close modal"
+                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="modal-body" class="p-6 overflow-y-auto modal-scroll text-xs sm:text-sm text-slate-300 space-y-4 leading-relaxed"></div>
+
+      <div class="px-6 py-3.5 bg-void-800/50 border-t border-white/10 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">Last Updated: December 2026</span>
+        <button type="button"
+                onclick="closeLegalModal()"
+                class="px-5 py-2 rounded-xl bg-cyanpulse-400 hover:bg-cyanpulse-300 text-void-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+          Close Window
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: SMART LINK SYNC, CRATE PICKER & MODALS                    -->
+  <!-- ===================================================================== -->
+  <script>
+    document.getElementById("current-year").textContent = new Date().getFullYear();
+
+    let chosenCrate = null;
+
+    function syncOfferHrefs() {
+      if (typeof window.getAdsterraSmartLink !== "function") return;
+      var primaryBtn = document.getElementById("primary-cta-btn");
+      var skipBtn = document.getElementById("skip-cta-btn");
+      var bottomBtn = document.getElementById("bottom-cta-btn");
+
+      if (primaryBtn) primaryBtn.setAttribute("href", window.getAdsterraSmartLink(chosenCrate));
+      if (skipBtn) skipBtn.setAttribute("href", window.getAdsterraSmartLink("direct"));
+      if (bottomBtn) bottomBtn.setAttribute("href", window.getAdsterraSmartLink(chosenCrate || "bottom"));
+    }
+
+    function handleSmartLinkRedirect(event) {
+      if (event) event.preventDefault();
+      var crateParam = (event && event.currentTarget && event.currentTarget.id === "skip-cta-btn")
+        ? "direct"
+        : (chosenCrate || "direct");
+
+      var finalUrl = typeof window.getAdsterraSmartLink === "function"
+        ? window.getAdsterraSmartLink(crateParam)
+        : "https://auctionr.org/4/4842b9e919366950318f61a4f0beb8a6";
+
+      window.location.href = finalUrl;
+    }
+
+    document.addEventListener("DOMContentLoaded", syncOfferHrefs);
+
+    const crateDetails = {
+      A: {
+        badge: "Crate A Unlocked — Arcade Drop Ready!",
+        title: "Arcade Reward Route Unlocked",
+        desc: "You opened Crate A! Tap below to continue to the live destination and see active promotional options."
+      },
+      B: {
+        badge: "Crate B Unlocked — Hot Pick Ready!",
+        title: "Featured PulseCrate Route Unlocked",
+        desc: "You opened Crate B! Continue below to launch today's top smart reward stream."
+      },
+      C: {
+        badge: "Crate C Unlocked — Fast Match Ready!",
+        title: "Quick Match Reward Route Unlocked",
+        desc: "You opened Crate C! Tap below to proceed to the active partner experience."
+      }
+    };
+
+    function selectCrate(crateKey) {
+      chosenCrate = crateKey;
+
+      const crateArea = document.getElementById("crate-selection-area");
+      const checkingArea = document.getElementById("checking-area");
+      const resultArea = document.getElementById("result-area");
+      const stepBadge = document.getElementById("step-badge");
+      const stepInstruction = document.getElementById("step-instruction");
+      const directSkipBar = document.getElementById("direct-skip-bar");
+
+      crateArea.classList.add("hidden");
+      directSkipBar.classList.add("hidden");
+      checkingArea.classList.remove("hidden");
+
+      stepBadge.textContent = "Routing...";
+      stepInstruction.textContent = "Matching active destination";
+
+      setTimeout(() => {
+        checkingArea.classList.add("hidden");
+        resultArea.classList.remove("hidden");
+
+        stepBadge.textContent = "Stage 2 of 2";
+        stepBadge.classList.remove("bg-cyanpulse-500/20", "text-cyanpulse-400");
+        stepBadge.classList.add("bg-solar-500/20", "text-solar-400");
+        stepInstruction.textContent = "Crate unlocked! Tap the button below to continue";
+
+        const info = crateDetails[crateKey] || crateDetails.B;
+        document.getElementById("unlocked-badge-text").textContent = info.badge;
+        document.getElementById("unlocked-title").textContent = info.title;
+        document.getElementById("unlocked-desc").textContent = info.desc;
+
+        syncOfferHrefs();
+      }, 650);
+    }
+
+    function resetCrates() {
+      chosenCrate = null;
+      document.getElementById("result-area").classList.add("hidden");
+      document.getElementById("checking-area").classList.add("hidden");
+      document.getElementById("crate-selection-area").classList.remove("hidden");
+      document.getElementById("direct-skip-bar").classList.remove("hidden");
+
+      const stepBadge = document.getElementById("step-badge");
+      stepBadge.textContent = "Stage 1 of 2";
+      stepBadge.classList.remove("bg-solar-500/20", "text-solar-400");
+      stepBadge.classList.add("bg-cyanpulse-500/20", "text-cyanpulse-400");
+      document.getElementById("step-instruction").textContent = "Select a PulseCrate below to reveal today's active reward route";
+
+      syncOfferHrefs();
+    }
+
+    const legalContent = {
+      privacy: {
+        title: "Privacy Policy",
+        html: `
+          <p><strong class="text-white">1. Overview:</strong> PulseCrate respects visitor privacy and does not ask for sensitive personal information, account passwords, or payment details on this page.</p>
+          <p><strong class="text-white">2. Technical &amp; Tracking Data:</strong> Standard browser info, device type, referral tags, and URL query parameters may be used to route traffic and measure campaign performance.</p>
+          <p><strong class="text-white">3. Analytics &amp; External Destinations:</strong> Analytics tags help evaluate page visits. Once you leave PulseCrate via a smart link, third-party policies apply on external pages.</p>
+          <p><strong class="text-white">4. Choices:</strong> You may clear cookies or block trackers anytime in your browser settings.</p>
+        `
+      },
+      terms: {
+        title: "Terms of Service",
+        html: `
+          <p><strong class="text-white">1. Acceptance:</strong> Using PulseCrate means you agree to these Terms of Service and applicable laws.</p>
+          <p><strong class="text-white">2. Eligibility:</strong> Visitors must meet local age requirements (typically 18+) to participate in third-party promotional flows.</p>
+          <p><strong class="text-white">3. No Guaranteed Payouts:</strong> Interactive crate selection is a promotional pre-lander step and does not guarantee prizes or payouts.</p>
+          <p><strong class="text-white">4. Liability:</strong> PulseCrate is provided "as is" without warranties regarding third-party destinations or availability.</p>
+        `
+      },
+      disclaimer: {
+        title: "Disclaimer & Affiliate Disclosure",
+        html: `
+          <p><strong class="text-white">1. Independent Gateway:</strong> PulseCrate is not affiliated with, endorsed by, or sponsored by Meta, Instagram, Facebook, TikTok, Google, or brands featured on partner pages.</p>
+          <p><strong class="text-white">2. Referral Compensation:</strong> Outbound smart links may generate referral or ad revenue when visitors interact with partner destinations.</p>
+          <p><strong class="text-white">3. Terms Vary:</strong> Always review rules and eligibility details shown on the destination page.</p>
+        `
+      },
+      contact: {
+        title: "Contact Us",
+        html: `
+          <p>Reach out to PulseCrate for general site questions or compliance inquiries:</p>
+          <div class="p-4 rounded-2xl bg-void-800 border border-white/10 space-y-2 my-3">
+            <p><strong class="text-white">Support:</strong> <span class="text-cyanpulse-400">support@pulsecrate.example.com</span></p>
+            <p><strong class="text-white">Partnerships:</strong> <span class="text-cyanpulse-400">partners@pulsecrate.example.com</span></p>
+            <p><strong class="text-white">Response Window:</strong> Typically within 24–48 business hours.</p>
+          </div>
+        `
+      }
+    };
+
+    const modalEl = document.getElementById("legal-modal");
+    const modalTitleEl = document.getElementById("modal-title");
+    const modalBodyEl = document.getElementById("modal-body");
+
+    function openLegalModal(type) {
+      const content = legalContent[type];
+      if (!content) return;
+
+      modalTitleEl.textContent = content.title;
+      modalBodyEl.innerHTML = content.html;
+      modalBodyEl.scrollTop = 0;
+
+      modalEl.classList.remove("hidden");
+      modalEl.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLegalModal() {
+      modalEl.classList.add("hidden");
+      modalEl.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    modalEl.addEventListener("click", function (event) {
+      if (event.target === modalEl) {
+        closeLegalModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !modalEl.classList.contains("hidden")) {
+        closeLegalModal();
+      }
+    });
+  </script>
+</body>
+</html>
